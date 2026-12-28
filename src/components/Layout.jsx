@@ -105,7 +105,7 @@ export default function Layout() {
                 {dbOk
                   ? `DB OK · Groq ${groqOk ? "Ready" : "Key Missing"}`
                   : health?.status === "offline"
-                    ? "Backend offline (:8000)"
+                    ? "Backend offline"
                     : "DB disconnected"}
               </span>
             </div>

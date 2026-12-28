@@ -33,6 +33,26 @@
   z-index: 10;
 }
 
+@media (max-width: 640px) {
+  .pp-auth-page {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    padding: 1rem;
+  }
+
+  .pp-auth-card {
+    padding: 1.4rem;
+  }
+
+  .pp-auth-theme-btn {
+    position: static;
+    align-self: flex-end;
+  }
+}
+
 /* AI Mentor Glass Card */
 .pp-mentor-card {
   background: linear-gradient(135deg, rgba(255, 255, 255, 0.72) 0%, rgba(238, 242, 255, 0.65) 55%, rgba(236, 254, 255, 0.68) 100%);

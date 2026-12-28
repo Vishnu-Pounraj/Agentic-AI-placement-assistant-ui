@@ -2,6 +2,8 @@
 import { defineConfig } from "vite";
 import react from "@vitejs/plugin-react";
 
+const proxyTarget = process.env.VITE_API_PROXY_TARGET || "https://thrive-cause-augmented.ngrok-free.dev";
+
 export default defineConfig({
   plugins: [react()],
   server: {
@@ -9,12 +11,10 @@ export default defineConfig({
     port: 5173,
     proxy: {
       "/api": {
-        target: "https://thrive-cause-augmented.ngrok-free.dev",
+        target: proxyTarget,
         changeOrigin: true,
         secure: true,
-        headers: {
-          "ngrok-skip-browser-warning": "true",
-        },
+        headers: proxyTarget.includes("ngrok") ? { "ngrok-skip-browser-warning": "true" } : undefined,
       },
     },
   },

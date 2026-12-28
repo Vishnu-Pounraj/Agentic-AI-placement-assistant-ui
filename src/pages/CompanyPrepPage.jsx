@@ -57,7 +57,7 @@ export default function CompanyPrepPage() {
       <div className="pp-card">
         <div className="pp-row">
           <select className="pp-select" style={{ width: 180 }} value={selected} onChange={(e) => { setSelected(e.target.value); setAiPack(null); }}>
-            {companies.map((c) => <option key={c} value={c}>{c}</option>)}
+            {(companies.length > 0 ? companies : [selected]).map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
           <input className="pp-input" style={{ flex: 1, minWidth: 180 }} value={roleTitle} onChange={(e) => setRoleTitle(e.target.value)} placeholder="Target Role" />
           <button type="button" className="pp-btn pp-btn-primary" onClick={handlePrepare} disabled={busy}>

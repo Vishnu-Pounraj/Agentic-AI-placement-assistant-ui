@@ -84,12 +84,12 @@ export default function AuthPage() {
         {tab === "login" ? (
           <form className="pp-form" onSubmit={handleLogin}>
             <div className="pp-field">
-              <label>Email</label>
-              <input className="pp-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@college.edu" />
+              <label htmlFor="login-email">Email</label>
+              <input id="login-email" className="pp-input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@college.edu" />
             </div>
             <div className="pp-field">
-              <label>Password</label>
-              <input className="pp-input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" />
+              <label htmlFor="login-password">Password</label>
+              <input id="login-password" className="pp-input" type="password" autoComplete="current-password" required value={password} onChange={(e) => setPassword(e.target.value)} placeholder="Enter password" />
             </div>
             <button type="submit" className="pp-btn pp-btn-primary pp-btn-full" disabled={busy}>
               {busy ? "Signing in..." : "Login"}
@@ -98,24 +98,24 @@ export default function AuthPage() {
         ) : (
           <form className="pp-form" onSubmit={handleSignup}>
             <div className="pp-field">
-              <label>Full Name</label>
-              <input className="pp-input" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g., Brunda Hasini" />
+              <label htmlFor="signup-name">Full Name</label>
+              <input id="signup-name" className="pp-input" autoComplete="name" required value={fullName} onChange={(e) => setFullName(e.target.value)} placeholder="e.g., Brunda Hasini" />
             </div>
             <div className="pp-field">
-              <label>Email Address</label>
-              <input className="pp-input" type="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@college.edu" />
+              <label htmlFor="signup-email">Email Address</label>
+              <input id="signup-email" className="pp-input" type="email" autoComplete="email" required value={email} onChange={(e) => setEmail(e.target.value)} placeholder="student@college.edu" />
             </div>
             <div className="pp-field">
-              <label>Password (min 6 chars)</label>
-              <input className="pp-input" type="password" required value={password} onChange={(e) => setPassword(e.target.value)} />
+              <label htmlFor="signup-password">Password (min 6 chars)</label>
+              <input id="signup-password" className="pp-input" type="password" autoComplete="new-password" required value={password} onChange={(e) => setPassword(e.target.value)} />
             </div>
             <div className="pp-field">
-              <label>Confirm Password</label>
-              <input className="pp-input" type="password" required value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} />
+              <label htmlFor="signup-confirm">Confirm Password</label>
+              <input id="signup-confirm" className="pp-input" type="password" autoComplete="new-password" required value={confirmPw} onChange={(e) => setConfirmPw(e.target.value)} />
             </div>
             <div className="pp-field">
-              <label>Preferred AI Mentor Language</label>
-              <select className="pp-select" value={prefLang} onChange={(e) => setPrefLang(e.target.value)}>
+              <label htmlFor="signup-lang">Preferred AI Mentor Language</label>
+              <select id="signup-lang" className="pp-select" value={prefLang} onChange={(e) => setPrefLang(e.target.value)}>
                 <option value="bilingual">Bilingual (Tamil + English)</option>
                 <option value="en">English Only</option>
                 <option value="ta">தமிழ் (Tamil)</option>

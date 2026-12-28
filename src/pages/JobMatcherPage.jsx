@@ -29,6 +29,9 @@ export default function JobMatcherPage() {
   const handleMatch = async (e) => {
     e.preventDefault();
     setError("");
+    if (!selectedJobId && !customJd.trim()) {
+      return setError("Please select a saved job or paste a job description.");
+    }
     setBusy(true);
     try {
       const body = selectedJobId

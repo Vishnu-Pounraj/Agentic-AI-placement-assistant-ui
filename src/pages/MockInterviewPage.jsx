@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { PolarAngleAxis, PolarGrid, Radar, RadarChart, ResponsiveContainer, Tooltip } from "recharts";
 import { apiFetch } from "../api/client";
 import AudioRecorder from "../components/AudioRecorder";
@@ -24,6 +24,7 @@ export default function MockInterviewPage() {
   const [error, setError] = useState("");
   const [audioUrl, setAudioUrl] = useState(null);
   const [celebrate, setCelebrate] = useState(false);
+  const chatEndRef = useRef(null);
 
   const loadPast = () => {
     apiFetch("/api/interview/history").then((d) => setPast(d.history || [])).catch(() => {});
@@ -31,10 +32,17 @@ export default function MockInterviewPage() {
 
   useEffect(() => {
     loadPast();
+  }, []);
+
+  useEffect(() => {
     return () => {
       if (audioUrl) URL.revokeObjectURL(audioUrl);
     };
-  }, []);
+  }, [audioUrl]);
+
+  useEffect(() => {
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [history]);
 
   const speakText = async (text) => {
     try {
@@ -170,6 +178,7 @@ export default function MockInterviewPage() {
                 {m.content}
               </div>
             ))}
+            <div ref={chatEndRef} />
           </div>
           {audioUrl && <audio controls autoPlay src={audioUrl} style={{ width: "100%", marginBottom: "0.7rem" }} />}
           <form className="pp-row" onSubmit={handleSend}>

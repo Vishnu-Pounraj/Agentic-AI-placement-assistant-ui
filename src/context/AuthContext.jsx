@@ -1,11 +1,21 @@
 import React, { createContext, useCallback, useContext, useEffect, useState } from "react";
-import { apiFetch, getStoredToken, setStoredToken } from "../api/client";
+import { apiFetch, getStoredToken, setStoredToken, setUnauthorizedHandler } from "../api/client";
 
 const AuthContext = createContext(null);
 
 export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
   const [loading, setLoading] = useState(true);
+
+  const clearSession = useCallback(() => {
+    setStoredToken(null);
+    setUser(null);
+  }, []);
+
+  useEffect(() => {
+    setUnauthorizedHandler(clearSession);
+    return () => setUnauthorizedHandler(null);
+  }, [clearSession]);
 
   const refreshUser = useCallback(async () => {
     const token = getStoredToken();
@@ -19,13 +29,12 @@ export function AuthProvider({ children }) {
       setUser(me);
       return me;
     } catch {
-      setStoredToken(null);
-      setUser(null);
+      clearSession();
       return null;
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [clearSession]);
 
   useEffect(() => {
     refreshUser();
@@ -52,8 +61,11 @@ export function AuthProvider({ children }) {
   };
 
   const logout = () => {
-    setStoredToken(null);
-    setUser(null);
+    try {
+      localStorage.removeItem("preppilot_chat_history");
+      if (user?.id) localStorage.removeItem(`preppilot_chat_history_${user.id}`);
+    } catch {}
+    clearSession();
   };
 
   return (

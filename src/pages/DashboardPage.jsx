@@ -10,12 +10,17 @@ import { useAuth } from "../context/AuthContext";
 export default function DashboardPage() {
   const { user, refreshUser } = useAuth();
   const [tasks, setTasks] = useState([]);
+  const [loadingTasks, setLoadingTasks] = useState(true);
   const [tip, setTip] = useState(null);
   const [stats, setStats] = useState(null);
 
   useEffect(() => {
     refreshUser();
-    apiFetch("/api/gamification/daily-tasks").then((d) => setTasks(d.tasks || [])).catch(() => {});
+    setLoadingTasks(true);
+    apiFetch("/api/gamification/daily-tasks")
+      .then((d) => setTasks(d.tasks || []))
+      .catch(() => {})
+      .finally(() => setLoadingTasks(false));
     apiFetch("/api/chat/mentor-tip").then((d) => setTip(d)).catch(() => {});
     apiFetch("/api/analytics/overview").then((d) => setStats(d.summary)).catch(() => {});
   }, [refreshUser]);
@@ -95,11 +100,13 @@ export default function DashboardPage() {
             <h3 className="pp-card-title" style={{ margin: 0 }}>Today's Daily Missions</h3>
             <Link to="/gamification" className="pp-pill">View All</Link>
           </div>
-          {tasks.length === 0 ? (
+          {loadingTasks ? (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.55rem" }}>
               <div className="pp-skeleton" />
               <div className="pp-skeleton" style={{ width: "80%" }} />
             </div>
+          ) : tasks.length === 0 ? (
+            <div className="pp-muted">No daily missions available right now.</div>
           ) : (
             <div style={{ display: "flex", flexDirection: "column", gap: "0.58rem" }}>
               {tasks.map((t) => (

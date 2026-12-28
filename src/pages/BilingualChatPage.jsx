@@ -1,15 +1,16 @@
-import React, { useEffect, useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api/client";
 import AudioRecorder from "../components/AudioRecorder";
 import VoiceOrb from "../components/VoiceOrb";
-
-const STORAGE_KEY = "preppilot_chat_history";
+import { useAuth } from "../context/AuthContext";
 
 export default function BilingualChatPage() {
+  const { user } = useAuth();
+  const storageKey = user?.id ? `preppilot_chat_history_${user.id}` : "preppilot_chat_history";
   const [language, setLanguage] = useState("bilingual");
   const [messages, setMessages] = useState(() => {
     try {
-      const saved = localStorage.getItem(STORAGE_KEY);
+      const saved = localStorage.getItem(storageKey);
       return saved ? JSON.parse(saved) : [];
     } catch {
       return [];
@@ -19,12 +20,14 @@ export default function BilingualChatPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [audioUrl, setAudioUrl] = useState(null);
+  const chatEndRef = useRef(null);
 
   useEffect(() => {
     try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(messages.slice(-40)));
+      localStorage.setItem(storageKey, JSON.stringify(messages.slice(-40)));
     } catch {}
-  }, [messages]);
+    chatEndRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, storageKey]);
 
   useEffect(() => {
     return () => {
@@ -106,6 +109,7 @@ export default function BilingualChatPage() {
               {m.content}
             </div>
           ))}
+          <div ref={chatEndRef} />
         </div>
 
         {audioUrl && <audio controls autoPlay src={audioUrl} style={{ width: "100%", marginBottom: "0.7rem" }} />}

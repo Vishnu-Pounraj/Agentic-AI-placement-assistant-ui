@@ -47,6 +47,15 @@ export default function ResumeLabPage() {
     if (!file) return;
     setError("");
     setNotice("");
+    const isPdf = file.type === "application/pdf" || file.name.toLowerCase().endsWith(".pdf");
+    if (!isPdf) {
+      e.target.value = "";
+      return setError("Please upload a valid PDF file.");
+    }
+    if (file.size > 5 * 1024 * 1024) {
+      e.target.value = "";
+      return setError("File size must be 5 MB or smaller.");
+    }
     setUploading(true);
     try {
       const form = new FormData();
@@ -118,7 +127,7 @@ export default function ResumeLabPage() {
               key={r.id}
               type="button"
               className={`pp-btn pp-btn-sm ${selected?.id === r.id ? "pp-btn-primary" : "pp-btn-secondary"}`}
-              onClick={() => apiFetch(`/api/resumes/${r.id}`).then(setSelected)}
+              onClick={() => apiFetch(`/api/resumes/${r.id}`).then(setSelected).catch((err) => setError(err.message))}
             >
               {r.original_filename} ({r.ats_score}%)
             </button>

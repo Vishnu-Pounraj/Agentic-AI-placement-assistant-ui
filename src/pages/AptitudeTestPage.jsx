@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from "react";
+import React, { useCallback, useEffect, useRef, useState } from "react";
 import { apiFetch } from "../api/client";
 import ConfettiBurst from "../components/ConfettiBurst";
 import NeonRing from "../components/NeonRing";
@@ -15,33 +15,58 @@ export default function AptitudeTestPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [celebrate, setCelebrate] = useState(false);
+  const activeSessionIdRef = useRef(null);
+  const finishingRef = useRef(false);
+
+  const handleFinish = useCallback(async () => {
+    const sid = activeSessionIdRef.current;
+    if (!sid || finishingRef.current) return;
+    finishingRef.current = true;
+    try {
+      const data = await apiFetch("/api/aptitude/finish", {
+        method: "POST",
+        body: { session_id: sid },
+      });
+      setSummary(data);
+      setSession(null);
+      activeSessionIdRef.current = null;
+      refreshUser();
+    } catch {
+      setSession(null);
+      activeSessionIdRef.current = null;
+    } finally {
+      finishingRef.current = false;
+    }
+  }, [refreshUser]);
 
   // Smooth client countdown synced to server-enforced timer
   useEffect(() => {
     if (!session || summary) return;
     const id = setInterval(() => {
-      setRemaining((prev) => {
-        if (prev <= 1) {
-          clearInterval(id);
-          handleFinish();
-          return 0;
-        }
-        return prev - 1;
-      });
+      setRemaining((prev) => (prev <= 1 ? 0 : prev - 1));
     }, 1000);
     return () => clearInterval(id);
   }, [session?.session_id, summary]);
+
+  // Auto-finish safely outside state updater when countdown reaches 0
+  useEffect(() => {
+    if (session && !summary && remaining === 0) {
+      handleFinish();
+    }
+  }, [session, summary, remaining, handleFinish]);
 
   const startTest = async () => {
     setError("");
     setFeedback(null);
     setSummary(null);
+    finishingRef.current = false;
     setBusy(true);
     try {
       const data = await apiFetch("/api/aptitude/start", {
         method: "POST",
         body: { total_questions: Number(totalQ), time_limit_seconds: Number(timeLimit) },
       });
+      activeSessionIdRef.current = data.session_id;
       setSession(data);
       setRemaining(data.remaining_seconds);
     } catch (err) {
@@ -64,10 +89,12 @@ export default function AptitudeTestPage() {
       if (data.done) {
         setSummary(data);
         setSession(null);
+        activeSessionIdRef.current = null;
         setCelebrate(data.score_percent >= 70);
         setTimeout(() => setCelebrate(false), 2000);
         refreshUser();
       } else {
+        activeSessionIdRef.current = data.session_id;
         setSession(data);
         setRemaining(data.remaining_seconds);
       }
@@ -75,21 +102,6 @@ export default function AptitudeTestPage() {
       setError(err.message);
     } finally {
       setBusy(false);
-    }
-  };
-
-  const handleFinish = async () => {
-    if (!session) return;
-    try {
-      const data = await apiFetch("/api/aptitude/finish", {
-        method: "POST",
-        body: { session_id: session.session_id },
-      });
-      setSummary(data);
-      setSession(null);
-      refreshUser();
-    } catch {
-      setSession(null);
     }
   };
 

@@ -19,9 +19,11 @@ export default function AudioRecorder({ language = "en", onTranscript, disabled 
       };
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: recorder.mimeType || "audio/webm" });
+        const mimeType = recorder.mimeType || "audio/webm";
+        const ext = mimeType.includes("mp4") ? "mp4" : mimeType.includes("ogg") ? "ogg" : mimeType.includes("wav") ? "wav" : "webm";
+        const blob = new Blob(chunksRef.current, { type: mimeType });
         const form = new FormData();
-        form.append("audio", blob, "recording.webm");
+        form.append("audio", blob, `recording.${ext}`);
         form.append("language", language === "bilingual" ? "auto" : language);
         setBusy(true);
         try {

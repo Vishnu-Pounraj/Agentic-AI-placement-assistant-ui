@@ -9,6 +9,7 @@ export default function MentorWidget({ user, message, compact = false, mood = "i
   const targetRole = profile.target_role;
 
   useEffect(() => {
+    if (compact) return;
     let active = true;
     fetch("/lottie/mentor_idle.json")
       .then((r) => (r.ok ? r.json() : null))
@@ -19,7 +20,7 @@ export default function MentorWidget({ user, message, compact = false, mood = "i
     return () => {
       active = false;
     };
-  }, []);
+  }, [compact]);
 
   const defaultMsg = !user
     ? "Sign in to unlock your personalized AI placement mentor."
